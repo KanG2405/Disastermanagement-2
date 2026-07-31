@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RescueNet AI | AI for Disaster Management & Emergency Response</title>
+  <meta name="description" content="AI-Powered Autonomous Disaster Management & Emergency Response Infrastructure for Future Smart Earth. Real-time satellite intelligence, seismic radar, and Gaia AI assistant." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- External CDNs -->
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Marked.js CDN for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Skip to main content for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Custom Cursor Elements -->
+  <div class="custom-cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="custom-cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress-container" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress"></div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">
+        <div class="radar-pulse"></div>
+        <div class="logo-shield">
+          <i data-lucide="shield-alert"></i>
+        </div>
+      </div>
+      <h1 class="loading-title">RESCUENET <span class="accent-text">AI</span></h1>
+      <p class="loading-subtitle">Future Smart Earth Emergency Grid</p>
+      
+      <div class="loading-bar-wrapper">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+      <div class="loading-status">
+        <span id="loading-status-text">Connecting to Satellite Telemetry...</span>
+        <span id="loading-percentage">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Emergency Quick Alert Modal -->
+  <div id="sos-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="sos-modal-title">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="sos-modal-close" aria-label="Close modal">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="modal-header">
+        <div class="alert-icon-wrapper danger-glow">
+          <i data-lucide="siren"></i>
+        </div>
+        <div>
+          <h2 id="sos-modal-title" class="modal-title">EMERGENCY DISPATCH SOS</h2>
+          <p class="modal-sub">Direct link to RescueNet Autonomous Response Grid</p>
+        </div>
+      </div>
+      <form id="sos-form" class="modal-form">
+        <div class="form-group">
+          <label for="sos-type">Crisis Type</label>
+          <select id="sos-type" required class="form-input">
+            <option value="wildfire">Severe Wildfire / Thermal Flash</option>
+            <option value="earthquake">Seismic / Structural Collapse</option>
+            <option value="flood">Flash Flood / Coastal Surge</option>
+            <option value="storm">Hurricane / Super Typhoon</option>
+            <option value="chemical">Hazardous Spill / Industrial Crisis</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sos-location">Coordinates or Address</label>
+          <div class="input-with-button">
+            <input type="text" id="sos-location" placeholder="e.g. 34.0522 N, 118.2437 W or City/Zone" required class="form-input" />
+            <button type="button" id="sos-geo-btn" class="btn btn-secondary btn-sm" title="Detect Location">
+              <i data-lucide="crosshair"></i> GPS
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sos-urgency">Threat Severity</label>
+          <div class="severity-options">
+            <label class="severity-radio">
+              <input type="radio" name="severity" value="moderate" />
+              <span class="severity-badge mod">Moderate</span>
+            </label>
+            <label class="severity-radio">
+              <input type="radio" name="severity" value="high" />
+              <span class="severity-badge high">High</span>
+            </label>
+            <label class="severity-radio">
+              <input type="radio" name="severity" value="critical" checked />
+              <span class="severity-badge crit">Critical Level 4</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sos-notes">Immediate Situation Report</label>
+          <textarea id="sos-notes" rows="3" placeholder="Describe trapped civilians, hazards, or immediate needs..." class="form-input"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="sos-cancel">Cancel</button>
+          <button type="submit" class="btn btn-danger btn-glow">
+            <i data-lucide="send"></i> TRANSMIT SOS SIGNAL
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Search Modal (Ctrl + K) -->
+  <div id="search-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="search-modal-title">
+    <div class="search-modal-card">
+      <button class="modal-close-btn" id="search-modal-close" aria-label="Close search modal">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="search-input-wrapper">
+        <i data-lucide="search" class="search-modal-icon"></i>
+        <input type="text" id="global-search-input" placeholder="Search crisis alerts, FAQs, AI tools, live radar..." aria-label="Global search input" />
+        <span class="kbd-badge">ESC</span>
+      </div>
+      <div class="search-results-list" id="search-results-container">
+        <div class="search-placeholder">
+          <p>Type to search across RescueNet AI systems...</p>
+          <div class="search-quick-tags">
+            <span class="chip" data-search-term="earthquake">Seismic Data</span>
+            <span class="chip" data-search-term="drone">UAV Routing</span>
+            <span class="chip" data-search-term="flood">Flood Mitigation</span>
+            <span class="chip" data-search-term="gaia">Gaia AI</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#hero" class="nav-brand" aria-label="RescueNet AI Homepage">
+        <div class="brand-icon">
+          <i data-lucide="shield-alert"></i>
+          <span class="radar-dot"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">RESCUENET<span class="accent-color">.AI</span></span>
+          <span class="brand-tagline">SMART EARTH GRID</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#dashboard" class="nav-link">Dashboard</a>
+        <a href="#live-data" class="nav-link">Seismic Map</a>
+        <a href="#gaia-ai" class="nav-link highlight-link">
+          <i data-lucide="sparkles" class="icon-inline"></i> Gaia AI
+        </a>
+        <a href="#analytics" class="nav-link">Analytics</a>
+        <a href="#timeline" class="nav-link">Process</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <!-- Right Nav Controls -->
+      <div class="nav-controls">
+        <div class="status-badge pulse-badge" title="Live Global Grid Link">
+          <span class="pulse-dot"></span>
+          <span class="badge-text">SATELLITE LINK ACTIVE</span>
+        </div>
+
+        <button id="search-trigger" class="btn-icon" aria-label="Open search modal (Ctrl+K)" title="Search (Ctrl+K)">
+          <i data-lucide="search"></i>
+        </button>
+
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle light/dark theme" title="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+
+        <button id="sos-trigger" class="btn btn-danger btn-sm nav-sos-btn">
+          <i data-lucide="siren"></i> SOS
+        </button>
+
+        <button id="mobile-menu-toggle" class="btn-icon mobile-only" aria-label="Toggle mobile menu">
+          <i data-lucide="menu" class="menu-icon"></i>
+          <i data-lucide="x" class="close-icon hidden"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer hidden" aria-label="Mobile Navigation">
+      <div class="mobile-drawer-content">
+        <a href="#about" class="mobile-link">About Mission</a>
+        <a href="#features" class="mobile-link">Platform Features</a>
+        <a href="#dashboard" class="mobile-link">Command Dashboard</a>
+        <a href="#live-data" class="mobile-link">Live Seismic Map</a>
+        <a href="#gaia-ai" class="mobile-link highlight-mobile">
+          <i data-lucide="sparkles"></i> Gaia AI Assistant
+        </a>
+        <a href="#analytics" class="mobile-link">Data Analytics</a>
+        <a href="#timeline" class="mobile-link">Emergency Lifecycle</a>
+        <a href="#faq" class="mobile-link">System FAQ</a>
+        <a href="#contact" class="mobile-link">Report Crisis</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="hero-background-grid"></div>
+      <div class="hero-aurora"></div>
+
+      <!-- Live Emergency Ticker -->
+      <div class="ticker-wrapper" aria-label="Live Emergency Ticker">
+        <div class="ticker-label">
+          <i data-lucide="radio"></i> LIVE TELEMETRY
+        </div>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="ticker-track">
+            <span>USGS Seismic Feed: M6.1 Registered near Honshu, Japan • AI Risk Analysis Normal</span>
+            <span>Thermal Anomaly Alert: Sierra National Forest - Autonomous UAV Patrol Dispatched</span>
+            <span>Coastal Surge Advisory: Category 3 Typhoon Approaching East Sea Zone B</span>
+            <span>Mesh Network Status: 1,420 Active Emergency Nodes Operational</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="pill-tag">
+            <span class="pill-dot"></span>
+            FUTURE SMART EARTH INITIATIVE • AI FOR EMERGENCY RESPONSE
+          </div>
+
+          <h1 class="hero-title">
+            Autonomous AI Grid for <span class="gradient-text">Disaster Management</span> & Crisis Prevention
+          </h1>
+
+          <p class="hero-description">
+            RescueNet AI coordinates satellite telemetry, autonomous UAV search-and-rescue swarms, predictive climate modeling, and off-grid community mesh networks to protect human lives during planetary emergencies.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#gaia-ai" class="btn btn-primary btn-lg btn-glow">
+              <i data-lucide="sparkles"></i> Deploy Gaia AI
+            </a>
+            <a href="#dashboard" class="btn btn-secondary btn-lg">
+              <i data-lucide="layout-dashboard"></i> Command Center
+            </a>
+            <button id="hero-sos-btn" class="btn btn-outline-danger btn-lg">
+              <i data-lucide="siren"></i> Direct SOS Alert
+            </button>
+          </div>
+
+          <div class="hero-trust-bar">
+            <div class="trust-item">
+              <i data-lucide="shield-check"></i> 99.4% Early Warning Accuracy
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+              <i data-lucide="zap"></i> 4.2 Min Avg Drone Response
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+              <i data-lucide="wifi-off"></i> Zero-Grid Mesh Offline Sync
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Hero Command Widget -->
+        <div class="hero-visual">
+          <div class="hero-card glass-panel">
+            <div class="card-header-bar">
+              <div class="window-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <span class="card-title-text">GLOBAL CRISIS TELEMETRY RADAR</span>
+              <span class="live-indicator">LIVE STREAM</span>
+            </div>
+
+            <!-- Animated Radar Canvas Container -->
+            <div class="radar-viewport">
+              <canvas id="hero-radar-canvas" width="380" height="260"></canvas>
+              
+              <!-- Floating Overlay Stats -->
+              <div class="radar-overlay-badge top-left">
+                <span class="badge-label">Active Crises</span>
+                <span class="badge-val danger-color" id="hero-active-crises-count">3 Level-4</span>
+              </div>
+              <div class="radar-overlay-badge top-right">
+                <span class="badge-label">UAV Swarms</span>
+                <span class="badge-val accent-color">14 Airborne</span>
+              </div>
+              <div class="radar-overlay-badge bottom-left">
+                <span class="badge-label">Seismic Index</span>
+                <span class="badge-val warning-color">4.8 Mw AVG</span>
+              </div>
+            </div>
+
+            <!-- Quick Action Command Strip -->
+            <div class="hero-card-footer">
+              <div class="command-stat">
+                <span class="stat-lbl">Global Threat Level</span>
+                <span class="stat-value text-amber">MODERATE / ELEVATED</span>
+              </div>
+              <button class="btn btn-sm btn-ghost" id="radar-toggle-scan">
+                <i data-lucide="refresh-cw"></i> Rescan Satellite
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT SECTION -->
+    <section id="about" class="section-padding about-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <div class="section-eyebrow">PLANETARY SAFETY ARCHITECTURE</div>
+          <h2 class="section-title">Engineered for a Connected, Resilient World</h2>
+          <p class="section-description">
+            When natural disasters strike, traditional communications fail and centralized emergency dispatch suffers bottlenecks. RescueNet AI introduces a decentralized, autonomous crisis management framework built for the modern climate era.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card glass-card">
+            <div class="card-icon-box accent-cyan">
+              <i data-lucide="cpu"></i>
+            </div>
+            <h3 class="card-h3">Predictive AI Telemetry</h3>
+            <p class="card-p">
+              Multimodal neural networks analyze satellite imagery, acoustic seismic detectors, ocean buoys, and atmospheric sensors to detect disasters hours before catastrophe unfolds.
+            </p>
+            <div class="card-tag">Neural Forecast v4</div>
+          </div>
+
+          <div class="about-card glass-card">
+            <div class="card-icon-box accent-emerald">
+              <i data-lucide="navigation"></i>
+            </div>
+            <h3 class="card-h3">Autonomous UAV Swarms</h3>
+            <p class="card-p">
+              Self-routing drone armadas navigate extreme weather to conduct real-time thermal search and rescue, deliver critical medical kits, and map structural damage vector paths.
+            </p>
+            <div class="card-tag">Search & Rescue Routing</div>
+          </div>
+
+          <div class="about-card glass-card">
+            <div class="card-icon-box accent-amber">
+              <i data-lucide="wifi"></i>
+            </div>
+            <h3 class="card-h3">Resilient Mesh Network</h3>
+            <p class="card-p">
+              Decentralized peer-to-peer Bluetooth and LoRa radio mesh keeps displaced citizens connected to local emergency nodes even when cellular networks and internet cables go offline.
+            </p>
+            <div class="card-tag">Zero-Infrastructure Sync</div>
+          </div>
+
+          <div class="about-card glass-card">
+            <div class="card-icon-box accent-violet">
+              <i data-lucide="line-chart"></i>
+            </div>
+            <h3 class="card-h3">Sustainable Resiliency</h3>
+            <p class="card-p">
+              Long-term predictive data models guide municipal urban planning, floodwall construction, and wildfire barrier design for Future Smart Cities.
+            </p>
+            <div class="card-tag">Climate Adaptation AI</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KEY FEATURES SECTION -->
+    <section id="features" class="section-padding features-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">ADVANCED CAPABILITIES</div>
+          <h2 class="section-title">Full-Spectrum Crisis Capabilities</h2>
+          <p class="section-description">
+            Every module of RescueNet AI is designed for seamless inter-agency collaboration, high precision, and extreme speed.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="satellite"></i></div>
+              <span class="feature-badge">Satellite AI</span>
+            </div>
+            <h3>Multi-Band Synthetic Aperture Radar</h3>
+            <p>Penetrates heavy smoke, rain, and nighttime darkness to deliver sub-meter thermal and structural disaster maps in real time.</p>
+          </div>
+
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="waves"></i></div>
+              <span class="feature-badge">Hydrodynamics</span>
+            </div>
+            <h3>Hydrodynamic Flood & Tsunami AI</h3>
+            <p>Predicts coastal storm surge vector pathways and river overflow depth up to 12 hours before floodwaters breach urban containment.</p>
+          </div>
+
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="flame"></i></div>
+              <span class="feature-badge">Thermal Modeling</span>
+            </div>
+            <h3>Wildfire Spread Trajectory Engine</h3>
+            <p>Simulates flame velocity, wind shift vectors, and humidity drops to project wildfire progression and calculate optimal firebreak lines.</p>
+          </div>
+
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="truck"></i></div>
+              <span class="feature-badge">Logistics</span>
+            </div>
+            <h3>Dynamic Resource Allocation Algorithm</h3>
+            <p>Uses reinforcement learning to dynamically route ambulances, fire crews, mobile generators, and water supplies to highest-priority zones.</p>
+          </div>
+
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="activity"></i></div>
+              <span class="feature-badge">Seismology</span>
+            </div>
+            <h3>Early Seismic Wave Tremor Detection</h3>
+            <p>P-wave early arrival analysis provides critical seconds to automatically shut down high-speed rail, gas mains, and power sub-stations.</p>
+          </div>
+
+          <div class="feature-item glass-card hover-lift">
+            <div class="feature-head">
+              <div class="feature-icon"><i data-lucide="building"></i></div>
+              <span class="feature-badge">Computer Vision</span>
+            </div>
+            <h3>Post-Impact Structural Integrity Scan</h3>
+            <p>Computer vision drone footage instantly categorizes building collapse risks (Green: Safe, Yellow: Compromised, Red: Impending Collapse).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE DASHBOARD SECTION -->
+    <section id="dashboard" class="section-padding dashboard-section">
+      <div class="container">
+        <div class="dashboard-header-block">
+          <div>
+            <div class="section-eyebrow">LIVE COMMAND CENTER</div>
+            <h2 class="section-title">Emergency Command Dashboard</h2>
+            <p class="section-description">Interactive operational feed tracking global crisis hotspots, deployed UAV units, and active threat levels.</p>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="dash-controls-bar">
+            <div class="search-box-inline">
+              <i data-lucide="search"></i>
+              <input type="text" id="dash-search-input" placeholder="Filter by region, threat or type..." aria-label="Filter dashboard crises" />
+            </div>
+
+            <div class="filter-tabs" id="dash-filter-tabs" role="tablist" aria-label="Crisis Category Filter">
+              <button class="dash-tab active" data-filter="all" role="tab" aria-selected="true">All Crises</button>
+              <button class="dash-tab" data-filter="wildfire" role="tab" aria-selected="false">Wildfire</button>
+              <button class="dash-tab" data-filter="earthquake" role="tab" aria-selected="false">Seismic</button>
+              <button class="dash-tab" data-filter="flood" role="tab" aria-selected="false">Flood</button>
+              <button class="dash-tab" data-filter="storm" role="tab" aria-selected="false">Storm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crisis Hotspots Cards Grid -->
+        <div class="dash-grid" id="dash-grid-container">
+          <!-- Dynamic Content generated via JS -->
+        </div>
+
+        <!-- Resource Dispatch Simulator Panel -->
+        <div class="simulator-panel glass-panel">
+          <div class="sim-header">
+            <div>
+              <h3 class="sim-title"><i data-lucide="send"></i> Autonomous Resource Dispatch Simulator</h3>
+              <p class="sim-sub">Select an active emergency sector to simulate immediate AI UAV and rescue squad deployment.</p>
+            </div>
+            <div class="sim-status-chip" id="sim-deploy-status">
+              <span class="chip-dot idle"></span> Ready to Dispatch
+            </div>
+          </div>
+
+          <div class="sim-body">
+            <div class="sim-controls">
+              <div class="form-group">
+                <label for="sim-target-zone">Target Crisis Sector</label>
+                <select id="sim-target-zone" class="form-input">
+                  <option value="zone-a">Sector A-1: Northern Forest Wildfire (California)</option>
+                  <option value="zone-b">Sector B-3: Coastal Flood Zone (Florida Coast)</option>
+                  <option value="zone-c">Sector C-7: Seismic Fault Faultline (Honshu)</option>
+                  <option value="zone-d">Sector D-2: Typhoon Barrier Zone (Philippines)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="sim-asset-type">Asset Package</label>
+                <select id="sim-asset-type" class="form-input">
+                  <option value="uav-thermal">3x Thermal Recon Drones & Evacuation Mapping</option>
+                  <option value="uav-medical">2x Heavy-Lift Medical Drone Swarm (Defibrillators/Trauma)</option>
+                  <option value="mesh-node">4x Portable Radio Mesh Relay Nodes</option>
+                  <option value="water-craft">2x Autonomous Flood Rescue Rafts</option>
+                </select>
+              </div>
+
+              <button id="sim-execute-btn" class="btn btn-primary btn-glow">
+                <i data-lucide="rocket"></i> DISPATCH ASSETS NOW
+              </button>
+            </div>
+
+            <div class="sim-output-box" id="sim-log-box">
+              <div class="log-entry system"><span class="log-time">[00:00:00]</span> Simulator initialized. Select sector and asset package.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LIVE DATA SECTION (SEISMIC MAP) -->
+    <section id="live-data" class="section-padding live-data-section">
+      <div class="container">
+        <div class="section-header-flex">
+          <div>
+            <div class="section-eyebrow">REAL-TIME SEISMIC TELEMETRY</div>
+            <h2 class="section-title">Live Global Earthquake & Threat Map</h2>
+            <p class="section-description">
+              Powered by real-time USGS Earthquake API data feeds. Click any marker for instant depth, magnitude, and AI risk advisory.
+            </p>
+          </div>
+          <div class="map-controls">
+            <button id="refresh-map-btn" class="btn btn-secondary btn-sm">
+              <i data-lucide="rotate-cw"></i> Refresh USGS Feed
+            </button>
+            <span class="last-updated-text" id="map-updated-time">Updating feed...</span>
+          </div>
+        </div>
+
+        <div class="map-wrapper glass-panel">
+          <div id="leaflet-map" class="leaflet-map-container" aria-label="Interactive seismic map"></div>
+          
+          <div class="map-legend">
+            <div class="legend-title">Magnitude Scale</div>
+            <div class="legend-items">
+              <span class="legend-dot mag-low"></span> &lt; 4.0 (Minor)
+              <span class="legend-dot mag-med"></span> 4.0 - 5.5 (Moderate)
+              <span class="legend-dot mag-high"></span> 5.5 - 6.5 (Strong)
+              <span class="legend-dot mag-crit"></span> &gt; 6.5 (Major/Severe)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GAIA AI CHATBOT SECTION -->
+    <section id="gaia-ai" class="section-padding gaia-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <div class="section-eyebrow">INTELLIGENT CRISIS ASSISTANT</div>
+          <h2 class="section-title">Meet Gaia AI</h2>
+          <p class="section-description">
+            Your specialized AI emergency advisory intelligence. Ask questions about hurricane safety, evacuation tactics, search & rescue procedures, or environmental resiliency.
+          </p>
+        </div>
+
+        <div class="chat-wrapper glass-panel">
+          <!-- Chat Header Bar -->
+          <div class="chat-header">
+            <div class="chat-header-brand">
+              <div class="gaia-avatar">
+                <i data-lucide="sparkles"></i>
+                <span class="avatar-status-dot"></span>
+              </div>
+              <div>
+                <h3 class="gaia-name">Gaia AI <span class="version-tag">v3.6</span></h3>
+                <p class="gaia-sub text-emerald" id="gaia-status-indicator">
+                  <i data-lucide="shield-check" class="inline-icon"></i> Online • Connected to Gaia Emergency Core
+                </p>
+              </div>
+            </div>
+
+            <div class="chat-header-actions">
+              <button id="chat-clear-btn" class="btn-icon" title="Clear Conversation" aria-label="Clear chat conversation">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Suggested Prompt Chips -->
+          <div class="suggested-prompts-bar">
+            <span class="prompts-label">Suggested Prompts:</span>
+            <button class="prompt-chip" data-prompt="What immediate safety steps should I take during a Category 4 Hurricane warning?">
+              🌀 Category 4 Hurricane Steps
+            </button>
+            <button class="prompt-chip" data-prompt="How do autonomous UAV swarms locate trapped civilians in flood zones?">
+              🚁 Drone Flood Search Tactics
+            </button>
+            <button class="prompt-chip" data-prompt="Explain optimal wildfire containment strategies for extreme dry winds.">
+              🔥 Wildfire Containment Rules
+            </button>
+            <button class="prompt-chip" data-prompt="How does RescueNet AI off-grid mesh messaging work during power outages?">
+              📡 Off-Grid Mesh Explained
+            </button>
+          </div>
+
+          <!-- Chat Output Container -->
+          <div class="chat-messages-container" id="chat-messages">
+            <!-- Welcome Bot Message -->
+            <div class="chat-message bot-message">
+              <div class="msg-avatar"><i data-lucide="sparkles"></i></div>
+              <div class="msg-bubble">
+                <div class="msg-author">Gaia AI Engine <span class="msg-time">Just now</span></div>
+                <div class="msg-text">
+                  Welcome to RescueNet AI. I am <strong>Gaia AI</strong>, your autonomous emergency response & environmental resilience advisor.<br/><br/>
+                  How can I assist you with crisis preparation, disaster telemetry, search and rescue routing, or emergency response procedures today?
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Input Controls -->
+          <div class="chat-input-area">
+            <form id="chat-form" class="chat-form">
+              <textarea 
+                id="chat-input" 
+                rows="1" 
+                placeholder="Ask Gaia AI about hurricane evacuation, drone dispatch, seismic advisory... (Shift+Enter for newline)" 
+                aria-label="Message Gaia AI"
+                required
+              ></textarea>
+              <button type="submit" id="chat-send-btn" class="btn btn-primary btn-send">
+                <i data-lucide="send"></i>
+                <span class="sr-only">Send Message</span>
+              </button>
+            </form>
+            <div class="chat-footer-note">
+              <span>POST /api/chat • Powered by Gemini AI • Encrypted Telemetry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DATA VISUALIZATION SECTION -->
+    <section id="analytics" class="section-padding analytics-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">PERFORMANCE MEASUREMENT</div>
+          <h2 class="section-title">Data-Driven Impact Analytics</h2>
+          <p class="section-description">Comparative telemetry demonstrating the measurable speed and resource efficiency of AI-powered disaster management.</p>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Chart 1: Response Time -->
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3><i data-lucide="clock"></i> Response Time Benchmark (Minutes)</h3>
+              <p>Comparison between AI Autonomous Dispatch vs Traditional Manual Relay</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="response-time-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Crisis Index Forecast -->
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3><i data-lucide="shield"></i> Crisis Prevention & Risk Mitigation Trend</h3>
+              <p>Monthly prevented hazard escalations across connected smart earth sectors</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="mitigation-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Resource Efficiency Radar -->
+          <div class="chart-card glass-card full-width-chart">
+            <div class="chart-header">
+              <h3><i data-lucide="pie-chart"></i> Operational Efficiency Matrix</h3>
+              <p>Resource utilization ratio by operational category</p>
+            </div>
+            <div class="chart-container radar-chart-container">
+              <canvas id="efficiency-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. TIMELINE / PROCESS SECTION -->
+    <section id="timeline" class="section-padding timeline-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <div class="section-eyebrow">THE CRISIS LIFECYCLE</div>
+          <h2 class="section-title">Autonomous 4-Phase Protocol</h2>
+          <p class="section-description">How RescueNet AI orchestrates emergency management from pre-event detection to long-term reconstruction.</p>
+        </div>
+
+        <div class="timeline-stepper">
+          <!-- Step 1 -->
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <span class="step-num">01</span>
+            </div>
+            <div class="timeline-content glass-card">
+              <span class="timeline-time">T-Minus 72 Hours to 24 Hours</span>
+              <h3>Early Detection & Predictive Staging</h3>
+              <p>Multimodal AI models identify anomalous thermal shifts, atmospheric pressure drops, or ocean acoustic tremors. Pre-positions autonomous drone hubs and alert advisories.</p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <span class="step-num">02</span>
+            </div>
+            <div class="timeline-content glass-card">
+              <span class="timeline-time">T-Minus 12 Hours to 0 Hours</span>
+              <h3>Pre-Impact Evacuation Routing</h3>
+              <p>Generates dynamic localized evacuation paths for citizens via mobile app and municipal digital billboards. Automatically secures power grid sectors and gas mains.</p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <span class="step-num">03</span>
+            </div>
+            <div class="timeline-content glass-card">
+              <span class="timeline-time">Impact Hour (0 - 60 Minutes)</span>
+              <h3>Rapid Drone Search & Rescue</h3>
+              <p>Thermal UAV swarms deploy immediately. Locates trapped victims in zero-visibility conditions, establishes off-grid LoRa communication mesh, and delivers vital medical gear.</p>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <span class="step-num">04</span>
+            </div>
+            <div class="timeline-content glass-card">
+              <span class="timeline-time">Post-Event Recovery (Day 1+)</span>
+              <h3>Structural Scans & Resiliency Reconstruction</h3>
+              <p>Computer vision scans assess building damage, prioritizes repair crews, coordinates clean water supply lines, and feeds telemetry back into municipal climate resilience databases.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. GALLERY / VISUAL INTEL -->
+    <section id="gallery" class="section-padding gallery-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">VISUAL RECONNAISSANCE</div>
+          <h2 class="section-title">Emergency Field Intelligence</h2>
+          <p class="section-description">High-resolution operational concepts powering autonomous disaster management.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-1">
+              <div class="preview-overlay">
+                <span class="badge-tag">Thermal IR</span>
+                <h4>UAV Night Search Reconnaissance</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-2">
+              <div class="preview-overlay">
+                <span class="badge-tag">Aperture Radar</span>
+                <h4>Synthetic Aperture Flood Depth Mapping</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-3">
+              <div class="preview-overlay">
+                <span class="badge-tag">LoRa Radio</span>
+                <h4>Autonomous Emergency Mesh Node Tower</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-4">
+              <div class="preview-overlay">
+                <span class="badge-tag">Robotics</span>
+                <h4>Unmanned Water Evacuation Craft</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-5">
+              <div class="preview-overlay">
+                <span class="badge-tag">Seismic</span>
+                <h4>Sub-Surface Wave Detector Array</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-card glass-card">
+            <div class="gallery-preview recon-6">
+              <div class="preview-overlay">
+                <span class="badge-tag">Mobile Grid</span>
+                <h4>Rapid Deployable AI Command Hub</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. STATISTICS SECTION -->
+    <section id="statistics" class="section-padding stats-section">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-box glass-card">
+            <div class="stat-number" data-target="99.4" data-suffix="%">0%</div>
+            <div class="stat-label">Predictive Early Warning Precision</div>
+          </div>
+
+          <div class="stat-box glass-card">
+            <div class="stat-number" data-target="4.2" data-suffix=" min">0 min</div>
+            <div class="stat-label">Average UAV Dispatch Speed</div>
+          </div>
+
+          <div class="stat-box glass-card">
+            <div class="stat-number" data-target="148200" data-prefix="" data-suffix="+">0</div>
+            <div class="stat-label">Lives Protected & Coordinated</div>
+          </div>
+
+          <div class="stat-box glass-card">
+            <div class="stat-number" data-target="890" data-suffix="+">0</div>
+            <div class="stat-label">Connected Emergency Agencies</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ SECTION -->
+    <section id="faq" class="section-padding faq-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <div class="section-eyebrow">SYSTEM KNOWLEDGE</div>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <p class="section-description">Clear answers regarding RescueNet AI deployment, data security, and agency integration.</p>
+        </div>
+
+        <div class="faq-accordion" id="faq-accordion">
+          <!-- FAQ 1 -->
+          <div class="faq-item glass-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>How does RescueNet AI operate when local cell towers and internet cables fail?</span>
+              <i data-lucide="chevron-down" class="faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <p>RescueNet AI utilizes decentralized Bluetooth Low Energy (BLE) and LoRa radio mesh technology. Mobile devices and autonomous drone nodes form a peer-to-peer network that relays emergency distress signals and GPS locations across miles of dead zones without needing cellular coverage or internet connectivity.</p>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item glass-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Where does RescueNet AI obtain its real-time seismic and weather telemetry?</span>
+              <i data-lucide="chevron-down" class="faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <p>We ingest live feeds from international public science APIs including the United States Geological Survey (USGS), NOAA Weather, European Space Agency (ESA) Copernicus satellites, and oceanic buoy sensor networks, combined with localized edge sensors.</p>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item glass-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>How does Gaia AI assist emergency commanders during active crises?</span>
+              <i data-lucide="chevron-down" class="faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Gaia AI acts as a real-time advisory intelligence. It processes multi-source telemetry to synthesize immediate situational summaries, recommends resource allocation priorities, calculates safest evacuation corridors, and auto-generates multi-agency briefing reports.</p>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="faq-item glass-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Can municipal fire and police departments integrate with RescueNet AI?</span>
+              <i data-lucide="faq-icon"></i>
+              <i data-lucide="chevron-down" class="faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Yes. RescueNet AI features open RESTful APIs and standard CAD/GIS protocol connectors allowing seamless integration with municipal dispatch consoles, first responder mobile terminals, and civil defense warning sirens.</p>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item glass-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Is user location and personal data kept private during emergency reporting?</span>
+              <i data-lucide="chevron-down" class="faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Absolutely. All location coordinates and emergency incident reports are end-to-end encrypted. Personal identity markers are decoupled from spatial distress data to ensure complete privacy while enabling exact rescue dispatch precision.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CONTACT / INCIDENT REPORT FORM -->
+    <section id="contact" class="section-padding contact-section">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-info-side">
+            <div class="section-eyebrow">CRISIS REPORTING & AGENCY ONBOARDING</div>
+            <h2 class="section-title">Report an Emergency Incident or Onboard Your Agency</h2>
+            <p class="section-description">Submit critical field observations or request a municipal RescueNet AI integration license.</p>
+
+            <div class="info-list">
+              <div class="info-item">
+                <div class="info-icon"><i data-lucide="phone-call"></i></div>
+                <div>
+                  <div class="info-lbl">Global Emergency Hotlines</div>
+                  <div class="info-val">1-800-RESCUE-AI • Int'l Channel +1 (888) 555-CRISIS</div>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"><i data-lucide="mail"></i></div>
+                <div>
+                  <div class="info-lbl">Agency Integration Desk</div>
+                  <div class="info-val">dispatch@rescuenet.ai</div>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"><i data-lucide="shield"></i></div>
+                <div>
+                  <div class="info-lbl">Grid Security Status</div>
+                  <div class="info-val text-emerald">● Level 1 Encryption Active</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-card glass-panel">
+            <h3 class="form-card-title"><i data-lucide="file-text"></i> Incident Telemetry Form</h3>
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contact-name">Full Name / Officer ID <span class="required">*</span></label>
+                  <input type="text" id="contact-name" class="form-input" placeholder="e.g. Capt. Sarah Jenkins" required />
+                  <span class="field-error" id="err-name"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-email">Email Address <span class="required">*</span></label>
+                  <input type="email" id="contact-email" class="form-input" placeholder="s.jenkins@firstresponders.org" required />
+                  <span class="field-error" id="err-email"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contact-agency">Agency / Organization</label>
+                  <input type="text" id="contact-agency" class="form-input" placeholder="e.g. Metro Fire & Rescue / Civil Defense" />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-category">Incident Category <span class="required">*</span></label>
+                  <select id="contact-category" class="form-input" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="wildfire">Wildfire / Vegetation Threat</option>
+                    <option value="flood">Flood / Inundation Hazard</option>
+                    <option value="seismic">Seismic Structural Damage</option>
+                    <option value="storm">Severe Weather / Wind Damage</option>
+                    <option value="agency">Agency Onboarding Request</option>
+                  </select>
+                  <span class="field-error" id="err-category"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-location">Location / Coordinates</label>
+                <div class="input-with-button">
+                  <input type="text" id="contact-location" class="form-input" placeholder="e.g. 37.7749 N, 122.4194 W" />
+                  <button type="button" id="contact-geo-btn" class="btn btn-secondary btn-sm">
+                    <i data-lucide="crosshair"></i> Auto GPS
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-message">Incident Details & Observations <span class="required">*</span></label>
+                <textarea id="contact-message" rows="4" class="form-input" placeholder="Detail trapped victims, active fire fronts, road closures, or agency inquiry..." required></textarea>
+                <span class="field-error" id="err-message"></span>
+              </div>
+
+              <button type="submit" id="contact-submit-btn" class="btn btn-primary btn-block btn-glow">
+                <i data-lucide="send"></i> Transmit Incident Report
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="nav-brand">
+            <div class="brand-icon">
+              <i data-lucide="shield-alert"></i>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">RESCUENET<span class="accent-color">.AI</span></span>
+            </div>
+          </a>
+          <p class="footer-desc">AI-Powered Autonomous Disaster Management Infrastructure built for Future Smart Earth.</p>
+        </div>
+
+        <div class="footer-links-column">
+          <h4 class="footer-heading">Navigation</h4>
+          <ul>
+            <li><a href="#about">About Mission</a></li>
+            <li><a href="#features">Key Features</a></li>
+            <li><a href="#dashboard">Crisis Dashboard</a></li>
+            <li><a href="#live-data">Seismic Map</a></li>
+            <li><a href="#gaia-ai">Gaia AI Assistant</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-column">
+          <h4 class="footer-heading">Resources</h4>
+          <ul>
+            <li><a href="#analytics">Data Analytics</a></li>
+            <li><a href="#timeline">Process Lifecycle</a></li>
+            <li><a href="#faq">System FAQ</a></li>
+            <li><a href="#contact">Report Crisis</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-column">
+          <h4 class="footer-heading">Telemetry Feeds</h4>
+          <ul>
+            <li><span class="feed-status text-emerald">● USGS Seismic Feed (Live)</span></li>
+            <li><span class="feed-status text-emerald">● ESA Copernicus Radar (Live)</span></li>
+            <li><span class="feed-status text-emerald">● NOAA Satellite Telemetry (Live)</span></li>
+            <li><span class="feed-status text-emerald">● Gaia AI Model v3.6 (Active)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 RescueNet AI • Future Smart Earth Initiative. All Rights Reserved.</p>
+        <div class="footer-back-top">
+          <button id="back-to-top" class="btn-icon" aria-label="Back to top of page" title="Back to Top">
+            <i data-lucide="arrow-up"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Main Script -->
+  <script src="script.js"></script>
+</body>
+</html>

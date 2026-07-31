@@ -1,0 +1,6 @@
+{
+  "name": "RescueNet AI",
+  "description": "AI-Powered Autonomous Disaster Management & Emergency Response System for Future Smart Earth.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
